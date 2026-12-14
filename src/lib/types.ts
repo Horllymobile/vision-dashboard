@@ -1,0 +1,108 @@
+export type Role = 'owner' | 'admin' | 'viewer';
+export type EventStatus = 'new' | 'reviewed' | 'flagged';
+
+export interface Membership {
+  org_id: string;
+  role: Role;
+  name: string | null;
+}
+
+export interface Me {
+  user_id: string;
+  memberships: Membership[];
+  active_org: { org_id: string; role: Role } | null;
+}
+
+export interface EventItem {
+  id: string;
+  site_id: string;
+  camera_id: string;
+  camera_name: string | null;
+  started_at: string;
+  duration_s: number;
+  labels: Record<string, number>;
+  best_conf: number | null;
+  status: EventStatus;
+  thumb_url: string | null;
+}
+
+export interface EventList {
+  items: EventItem[];
+  next_before: string | null;
+}
+
+export interface EventDetail extends EventItem {
+  clip_url: string | null;
+  expires_in_s: number;
+}
+
+export interface Camera {
+  id: string;
+  site_id: string;
+  site_name: string | null;
+  name: string;
+  external_id: string;
+  status: 'online' | 'offline' | 'no_video';
+  last_seen_at: string | null;
+  recording: boolean;
+  pending_uploads: number;
+}
+
+export interface Site {
+  id: string;
+  name: string;
+  address: string | null;
+  timezone: string;
+}
+
+export interface Device {
+  id: string;
+  name: string;
+  site_id: string;
+  last_seen_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+}
+
+export interface AlertConfig {
+  telegram_enabled: boolean;
+  telegram_bot: string | null;
+}
+
+export interface AlertChannel {
+  id: string;
+  type: 'telegram' | 'webhook';
+  name: string;
+  site_id: string | null;
+  enabled: boolean;
+  labels: string[] | null;
+  min_conf: number | null;
+  active_hours: string;
+  cooldown_s: number;
+  last_error: string | null;
+  target: string;
+  status: 'active' | 'paused' | 'error' | 'waiting_for_link';
+  link_expires_at: string | null;
+}
+
+export interface TelegramLink {
+  id: string;
+  link: string;
+  group_link: string;
+  command: string;
+  expires_in_s: number;
+}
+
+export interface AlertDelivery {
+  id: string;
+  kind: 'event' | 'camera_offline' | 'camera_no_video' | 'camera_online' | 'test';
+  status: 'pending' | 'sending' | 'sent' | 'failed';
+  attempts: number;
+  error: string | null;
+  created_at: string;
+  sent_at: string | null;
+  title: string;
+  event_id: string | null;
+  channel_name: string;
+  channel_type: 'telegram' | 'webhook' | null;
+}
