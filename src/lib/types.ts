@@ -46,6 +46,7 @@ export interface Camera {
   last_seen_at: string | null;
   recording: boolean;
   pending_uploads: number;
+  zone_set: boolean;
 }
 
 export interface Site {
@@ -114,4 +115,15 @@ export interface Member {
   added_at: string;
   last_sign_in_at: string | null;
   you: boolean;
+}
+
+export type ZonePoint = [number, number];
+
+export interface ZoneInfo {
+  camera_id: string;
+  name: string;
+  zone: ZonePoint[] | null;
+  snapshot_url: string | null;
+  snapshot_at: string | null;
+  snapshot_requested_at: string | null;
 }

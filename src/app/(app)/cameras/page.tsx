@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useApp } from "@/components/AppShell";
 import { api, errorText } from "@/lib/api";
@@ -24,6 +25,7 @@ const STATUS: Record<
 };
 
 export default function CamerasPage() {
+  const router = useRouter();
   const { orgId, canManage } = useApp();
   const [cams, setCams] = useState<Camera[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -169,6 +171,13 @@ export default function CamerasPage() {
                               Rename
                             </button>
                           )}
+                          <button
+                            className="small-btn"
+                            style={{ marginLeft: 6 }}
+                            onClick={() => router.push(`/cameras/${c.id}/zone`)}
+                          >
+                            Zone
+                          </button>
                           {canManage && (
                             <button
                               className="small-btn danger"
@@ -183,6 +192,11 @@ export default function CamerasPage() {
                       {c.recording && (
                         <span className="pill warn" style={{ marginLeft: 8 }}>
                           recording
+                        </span>
+                      )}
+                      {c.zone_set && (
+                        <span className="pill" style={{ marginLeft: 8 }}>
+                          zone set
                         </span>
                       )}
                       {s.hint && <div className="muted small">{s.hint}</div>}
