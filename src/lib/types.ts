@@ -106,3 +106,12 @@ export interface AlertDelivery {
   channel_name: string;
   channel_type: 'telegram' | 'webhook' | null;
 }
+
+export interface Member {
+  user_id: string;
+  email: string | null;
+  role: Role;
+  added_at: string;
+  last_sign_in_at: string | null;
+  you: boolean;
+}

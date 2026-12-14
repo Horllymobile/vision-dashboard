@@ -31,6 +31,21 @@ export default function CamerasPage() {
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
 
+  async function removeCamera(c: Camera) {
+    const ok = confirm(
+      `Delete "${c.name}" and ALL its footage (clips and photos, including flagged ones)? This cannot be undone.\n\n` +
+        "If the edge box still has this camera in its config, it will reappear on the next heartbeat. Remove it from the box first.",
+    );
+    if (!ok) return;
+    try {
+      await api(`/v1/cameras/${c.id}`, { method: "DELETE" });
+      setCams((cur) => cur && cur.filter((x) => x.id !== c.id));
+      setError(null);
+    } catch (e) {
+      setError(errorText(e));
+    }
+  }
+
   async function saveName(c: Camera) {
     setSaving(true);
     try {
@@ -152,6 +167,15 @@ export default function CamerasPage() {
                               }}
                             >
                               Rename
+                            </button>
+                          )}
+                          {canManage && (
+                            <button
+                              className="small-btn danger"
+                              style={{ marginLeft: 6 }}
+                              onClick={() => removeCamera(c)}
+                            >
+                              Delete
                             </button>
                           )}
                         </>
