@@ -180,9 +180,17 @@ button.primary:hover,
 button.danger {
   color: var(--bad);
 }
-button.small-btn {
+button.small-btn,
+.btn.small-btn {
   padding: 4px 10px;
   font-size: 13px;
+}
+.btn {
+  display: inline-block;
+  text-decoration: none;
+}
+.keybox.prose {
+  word-break: normal;
 }
 input,
 select {

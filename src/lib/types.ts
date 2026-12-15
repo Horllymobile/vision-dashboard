@@ -136,3 +136,56 @@ export interface ZoneInfo {
   snapshot_at: string | null;
   snapshot_requested_at: string | null;
 }
+
+export interface LedgerEntry {
+  id: number;
+  delta: number;
+  balance_after: number;
+  reason: 'topup' | 'export' | 'export_refund' | 'grant' | string;
+  at: string;
+  note: string | null;
+}
+
+export interface BillingInfo {
+  balance: number;
+  currency: string;
+  export_price: number;
+  packs: number[];
+  payments_enabled: boolean;
+  can_grant: boolean;
+  ledger: LedgerEntry[];
+}
+
+export interface ExportStatus {
+  exported: boolean;
+  price: number;
+  balance: number;
+  has_clip: boolean;
+}
+
+export interface EvidenceReport {
+  evidence_id: string;
+  organisation: string | null;
+  site: string | null;
+  camera: string | null;
+  event_id: string;
+  started_at: string;
+  ended_at: string;
+  duration_s: number;
+  detected: Record<string, number>;
+  best_confidence: number | null;
+  file_name: string;
+  file_bytes: number;
+  file_sha256: string;
+  exported_at: string;
+  exported_by: string | null;
+}
+
+export interface ExportResult {
+  charged: number;
+  balance: number;
+  clip_url: string;
+  filename: string;
+  expires_in_s: number;
+  report: EvidenceReport;
+}

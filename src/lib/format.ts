@@ -49,3 +49,38 @@ export function duration(s: number): string {
   const r = Math.round(s);
   return r < 60 ? `${r}s` : `${Math.floor(r / 60)}m ${r % 60}s`;
 }
+
+export function naira(n: number): string {
+  return `\u20A6${n.toLocaleString('en-NG')}`;
+}
+
+/** Plain-text evidence report that travels with the downloaded clip. */
+export function reportText(r: import('./types').EvidenceReport): string {
+  const detected = labelChips(r.detected).join(', ') || '-';
+  return [
+    'VISION - EVIDENCE REPORT',
+    '========================',
+    `Evidence ID : ${r.evidence_id}`,
+    `Organisation: ${r.organisation ?? '-'}`,
+    `Site        : ${r.site ?? '-'}`,
+    `Camera      : ${r.camera ?? '-'}`,
+    `Event ID    : ${r.event_id}`,
+    `Started     : ${r.started_at}`,
+    `Ended       : ${r.ended_at}`,
+    `Duration    : ${Math.round(r.duration_s * 10) / 10} s`,
+    `Detected    : ${detected}`,
+    `Confidence  : ${r.best_confidence != null ? Math.round(r.best_confidence * 100) + '%' : '-'}`,
+    '',
+    `File        : ${r.file_name}`,
+    `File size   : ${r.file_bytes} bytes`,
+    `SHA-256     : ${r.file_sha256}`,
+    '',
+    `Exported at : ${r.exported_at}`,
+    `Exported by : ${r.exported_by ?? '-'}`,
+    '',
+    'To confirm the video has not been changed since export, compute its SHA-256',
+    '(Mac/Linux: shasum -a 256 <file>   Windows: certutil -hashfile <file> SHA256)',
+    'and compare it with the value above. Times are UTC.',
+    '',
+  ].join('\n');
+}

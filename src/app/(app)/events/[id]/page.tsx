@@ -6,8 +6,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "@/components/AppShell";
 import DetectionOverlay from "@/components/DetectionOverlay";
 import { api, errorText } from "@/lib/api";
-import { duration, fullDate, labelChips } from "@/lib/format";
-import type { EventDetail, EventStatus } from "@/lib/types";
+import {
+  duration,
+  fullDate,
+  labelChips,
+  naira,
+  reportText,
+} from "@/lib/format";
+import type {
+  EventDetail,
+  EventStatus,
+  ExportResult,
+  ExportStatus,
+} from "@/lib/types";
 
 export default function EventPage() {
   const { id } = useParams<{ id: string }>();
@@ -19,6 +30,10 @@ export default function EventPage() {
   const asked = useRef<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [showBoxes, setShowBoxes] = useState(true);
+  const [exp, setExp] = useState<ExportStatus | null>(null);
+  const [expResult, setExpResult] = useState<ExportResult | null>(null);
+  const [expBusy, setExpBusy] = useState(false);
+  const [expError, setExpError] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -64,6 +79,53 @@ export default function EventPage() {
     );
     return () => clearTimeout(t);
   }, [ev]);
+
+  useEffect(() => {
+    if (!canManage) return;
+    api<ExportStatus>(`/v1/events/${id}/export`)
+      .then(setExp)
+      .catch(() => setExp(null));
+  }, [id, canManage]);
+
+  async function doExport() {
+    if (!ev || !exp) return;
+    if (
+      !exp.exported &&
+      !window.confirm(
+        `Export this incident as evidence?\n\n${naira(exp.price)} will be taken from your credits (balance ${naira(exp.balance)}). Downloading it again later is free.`,
+      )
+    )
+      return;
+    setExpBusy(true);
+    setExpError(null);
+    try {
+      const r = await api<ExportResult>(`/v1/events/${ev.id}/export`, {
+        method: "POST",
+      });
+      setExpResult(r);
+      setExp({ exported: true, price: 0, balance: r.balance, has_clip: true });
+    } catch (e) {
+      setExpError(errorText(e));
+    } finally {
+      setExpBusy(false);
+    }
+  }
+
+  function saveReport() {
+    if (!expResult) return;
+    const url = URL.createObjectURL(
+      new Blob([reportText(expResult.report)], {
+        type: "text/plain;charset=utf-8",
+      }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = expResult.filename.replace(/\.mp4$/, "") + "-report.txt";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
 
   async function setStatus(status: EventStatus) {
     if (!ev) return;
@@ -195,6 +257,64 @@ export default function EventPage() {
                 : "—"}
             </dd>
           </dl>
+
+          {canManage && exp && exp.has_clip && (
+            <div className="keybox prose" style={{ marginTop: 18 }}>
+              <b>Evidence export</b>
+              <p className="muted small" style={{ margin: "6px 0 10px" }}>
+                A downloadable copy of the video with a report and file
+                fingerprint, for police, insurers or your records.
+                {exp.exported
+                  ? " Already purchased: download again for free."
+                  : ` Costs ${naira(exp.price)} per incident.`}
+              </p>
+              {expError && (
+                <div className="notice bad" style={{ marginBottom: 10 }}>
+                  {expError} <Link href="/billing">Add credits</Link>
+                </div>
+              )}
+              {expResult ? (
+                <div className="row">
+                  <a
+                    className="btn small-btn primary"
+                    href={expResult.clip_url}
+                    download={expResult.filename}
+                  >
+                    Download video
+                  </a>
+                  <button className="small-btn" onClick={saveReport}>
+                    Download report
+                  </button>
+                  <span className="muted small">
+                    {expResult.charged > 0
+                      ? `${naira(expResult.charged)} used. `
+                      : ""}
+                    Balance {naira(expResult.balance)}. Links last{" "}
+                    {Math.round(expResult.expires_in_s / 60)} min.
+                  </span>
+                </div>
+              ) : (
+                <div className="row">
+                  <button
+                    className="primary"
+                    disabled={expBusy}
+                    onClick={doExport}
+                  >
+                    {expBusy
+                      ? "Preparing…"
+                      : exp.exported
+                        ? "Get download links"
+                        : `Export evidence · ${naira(exp.price)}`}
+                  </button>
+                  {!exp.exported && (
+                    <span className="muted small">
+                      Balance {naira(exp.balance)}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {canManage && (
             <div className="row" style={{ marginTop: 18 }}>

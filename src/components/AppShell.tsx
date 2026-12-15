@@ -29,10 +29,16 @@ export function useApp(): AppCtx {
   return v;
 }
 
-const NAV: { href: string; label: string; ownerOnly?: boolean }[] = [
+const NAV: {
+  href: string;
+  label: string;
+  ownerOnly?: boolean;
+  manageOnly?: boolean;
+}[] = [
   { href: "/", label: "Events" },
   { href: "/cameras", label: "Cameras" },
   { href: "/alerts", label: "Alerts" },
+  { href: "/billing", label: "Billing", manageOnly: true },
   { href: "/team", label: "Team", ownerOnly: true },
   { href: "/settings", label: "Settings" },
 ];
@@ -105,7 +111,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="brand">Vision</div>
         <nav className="nav">
           {NAV.filter(
-            (n) => !n.ownerOnly || me.active_org?.role === "owner",
+            (n) =>
+              (!n.ownerOnly || me.active_org?.role === "owner") &&
+              (!n.manageOnly || me.active_org?.role !== "viewer"),
           ).map((n) => {
             const on =
               n.href === "/"
