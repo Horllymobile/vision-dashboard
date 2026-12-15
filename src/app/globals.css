@@ -358,10 +358,18 @@ label.field {
   align-items: start;
 }
 .player {
+  position: relative;
   background: #000;
   border-radius: var(--radius);
   overflow: hidden;
   aspect-ratio: 16 / 9;
+}
+.det-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 .player video {
   width: 100%;

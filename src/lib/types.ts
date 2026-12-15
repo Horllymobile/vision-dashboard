@@ -31,7 +31,16 @@ export interface EventList {
   next_before: string | null;
 }
 
+/** [label, confidence, x1, y1, x2, y2], coordinates 0..1 of the frame */
+export type DetectionBox = [string, number, number, number, number, number];
+
+export interface Detections {
+  fps: number;
+  frames: DetectionBox[][];
+}
+
 export interface EventDetail extends EventItem {
+  detections: Detections | null;
   clip_url: string | null;
   expires_in_s: number;
 }
